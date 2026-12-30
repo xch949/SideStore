@@ -10,8 +10,13 @@ permissions:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-latest
     steps:
+      - name: Check macOS & Xcode version
+        run: |
+          sw_vers
+          xcodebuild -version
+
       - name: Checkout repository with submodules
         uses: actions/checkout@v7
         with:
