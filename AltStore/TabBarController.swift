@@ -77,6 +77,7 @@ final class TabBarController: UITabBarController
     private static let sidebarVisibleKey = "SideStore.sidebarVisible"
     nonisolated(unsafe) private static var chainedExceptionHandler: (@convention(c) (NSException) -> Void)?
     private static let hiddenTabsKey = "SideStore.hiddenTabs"
+    private static let defaultHiddenTabs = ["news", "sources", "browse"]
     private static let tabOrderKey = "SideStore.tabOrder"
     
     private static var savedSidebarVisible: Bool
@@ -236,7 +237,7 @@ private extension TabBarController
         let tabs = Self.applySavedOrder(to: makeTabs())
         
         // Hidden tabs are saved in one list whichever layout hid them, so the group and the flat tab bar agree.
-        let savedHidden = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenTabsKey) ?? [])
+        let savedHidden = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenTabsKey) ?? Self.defaultHiddenTabs)
         for tab in tabs where tab.allowsHiding { tab.isHidden = savedHidden.contains(tab.identifier) }
         
         self.rootNavigationControllers = navigationControllers.compactMap { $0 as? UINavigationController }
@@ -335,7 +336,7 @@ private extension TabBarController
         #if os(iOS)
         guard #available(iOS 18.0, *) else { return nil }
         
-        let saved = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenTabsKey) ?? [])
+        let saved = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenTabsKey) ?? Self.defaultHiddenTabs)
         for tab in Tab.allCases
         {
             guard let uiTab = self.sidebarTabsByIdentifier[tab.identifier] as? UITab else { continue }
@@ -430,7 +431,7 @@ private extension TabBarController
         defaults.set(true, forKey: Self.tabGroupNoticeKey)
         
         guard let flat = self.tabFactory?() as? [UITab] else { return }
-        let hidden = Set(defaults.stringArray(forKey: Self.hiddenTabsKey) ?? [])
+        let hidden = Set(defaults.stringArray(forKey: Self.hiddenTabsKey) ?? Self.defaultHiddenTabs)
         for tab in flat
         {
             self.sidebarTabsByIdentifier[tab.identifier] = tab

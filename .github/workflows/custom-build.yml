@@ -1,0 +1,36 @@
+name: Custom SideStore Build (-20970 Fix + Simple UI)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [custom-fix]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Apply SideSign PR #14 (-20970 fix)
+        run: |
+          cd Dependencies/SideSign
+          git apply ../../patches/sidesign-pr14.patch
+          git status --short
+
+      - name: Build SideStore IPA
+        run: |
+          python3 scripts/ci/workflow.py build
+
+      - name: Upload SideStore.ipa
+        uses: actions/upload-artifact@v7
+        with:
+          name: SideStore-custom-fix
+          path: SideStore.ipa
+          if-no-files-found: error
